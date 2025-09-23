@@ -1,5 +1,5 @@
 import process from 'process';
-import Config from './classes/Config.js';
+import Config from './server/Config.js';
 import log4js from 'log4js';
 import { app, setLogger } from './app.js';
 

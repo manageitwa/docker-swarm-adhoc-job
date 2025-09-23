@@ -23,6 +23,7 @@ export default class Config {
     },
     workflow: {
       labels: 'self-hosted',
+      payloadHandler: 'github',
     },
     service: {},
     log: {
@@ -45,6 +46,7 @@ export default class Config {
     SERVICE_NAME: 'service.name',
     SERVICE_CONFIG: 'service.config',
     WORKFLOW_LABELS: 'workflow.labels',
+    WORKFLOW_PAYLOAD_HANDLER: 'workflow.payloadHandler',
   };
 
   constructor(data?: Partial<ConfigData>) {

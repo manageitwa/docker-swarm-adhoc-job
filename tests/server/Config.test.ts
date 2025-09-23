@@ -1,4 +1,4 @@
-import Config from '../../src/classes/Config';
+import Config from '../../src/server/Config';
 import { describe, it, expect, afterEach } from 'vitest';
 import process from 'process';
 
@@ -20,6 +20,7 @@ describe('Config', () => {
       service: {},
       workflow: {
         labels: 'self-hosted',
+        payloadHandler: 'github',
       },
       log: {
         level: 'info',
@@ -57,6 +58,7 @@ describe('Config', () => {
       service: {},
       workflow: {
         labels: 'self-hosted',
+        payloadHandler: 'github',
       },
       log: {
         level: 'debug',
@@ -99,6 +101,7 @@ describe('Config', () => {
       service: {},
       workflow: {
         labels: 'self-hosted',
+        payloadHandler: 'github',
       },
       log: {
         level: 'debug',
@@ -129,6 +132,7 @@ describe('Config', () => {
       service: {},
       workflow: {
         labels: 'self-hosted',
+        payloadHandler: 'github',
       },
       log: {
         level: 'info',

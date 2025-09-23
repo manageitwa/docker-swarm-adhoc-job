@@ -1,89 +1,58 @@
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response } from 'express';
 import { Logger } from 'log4js';
-import Config from '../classes/Config.js';
-import { Webhooks } from '@octokit/webhooks';
+import Config from '../server/Config.js';
+import { PayloadHandler } from '../interfaces/PayloadHandler.js';
+import log4js from 'log4js';
 
-export default function webhook(logger?: Logger) {
+export default function webhook(
+  logger?: Logger,
+  payloadHandler?: PayloadHandler,
+) {
   const config = Config.instance();
 
-  return (request: Request, response: Response, next: NextFunction) => {
-    // Check that we have some necessary GitHub headers
-    if (
-      !request.header('X-Github-Event')
-      || !request.header('X-Github-Delivery')
-      || (config.has('express.secret')
-        && !request.header('X-Hub-Signature-256'))
-    ) {
-      logger?.info(
-        'Received a webhook event but missing necessary GitHub headers',
-      );
-      response.status(400).json({
-        success: false,
-        message: 'Missing necessary GitHub headers',
-      });
-      return;
-    }
+  return async (request: Request, response: Response) => {
+    let payloadResponse = response;
+    const payloadLogger = log4js.getLogger('payload');
+    payloadLogger.level = config.get('log.level') as string;
 
-    logger?.info(
-      'Received GitHub delivery '
-        + request.header('X-Github-Delivery')
-        + ' for event '
-        + request.header('X-Github-Event'),
-    );
+    // Allow for a payload handler to verify the request
+    if (payloadHandler) {
+      try {
+        const handlerResponse = await payloadHandler(
+          request,
+          payloadResponse,
+          config,
+          payloadLogger,
+        );
 
-    // Validate the secret if we have one set
-    if (
-      config.has('express.secret')
-      && request.header('X-Hub-Signature-256') !== undefined
-    ) {
-      const webhook = new Webhooks({
-        secret: config.get('express.secret') as string,
-      });
-
-      if (
-        !webhook.verify(
-          JSON.stringify(request.body),
-          request.header('X-Hub-Signature-256') as string,
-        )
-      ) {
-        logger?.warn('Unable to verify payload');
-        response.status(401).json({
+        if (typeof handlerResponse === 'boolean') {
+          if (handlerResponse === false) {
+            payloadResponse = response;
+            if (logger) {
+              logger.error('Payload handler rejected the request');
+            }
+            return payloadResponse.status(400).json({
+              success: false,
+              message: 'Payload handler rejected the request',
+            });
+          }
+        } else {
+          payloadResponse = handlerResponse;
+        }
+      } catch (e: any) {
+        if (logger) {
+          logger.error('Error in payload handler:', e.message);
+        }
+        return response.status(500).json({
           success: false,
-          message: 'Unauthorized payload',
+          message: e.message || 'Error encountered in payload handler',
         });
-        return;
       }
-
-      logger?.debug('Verified payload');
     }
 
-    // Respond to ping quickly - we have no need to action anything else there.
-    if (request.header('X-Github-Event') === 'ping') {
-      response.status(200).json({
-        success: true,
-        message: 'Pong',
-      });
-      logger?.info('Received and responded ping event from GitHub');
-      return;
-    }
-
-    // Make sure that the event is for a queued job and that the labels
-    // requested match the runner labels we're tracking.
-    if (
-      request.header('X-Github-Event') !== 'workflow_job'
-      || request.body.workflow_job.status !== 'queued'
-    ) {
-      logger?.debug('Ignoring event as it is not a queued workflow job event');
-      response.status(400).json({
-        success: false,
-        message: 'Not a queued workflow_job event',
-      });
-      return;
-    }
-
-    response.status(418).json({
-      success: false,
-      message: 'Not ready my dude',
+    payloadResponse.status(200).json({
+      success: true,
+      message: 'Accepted',
     });
   };
 }

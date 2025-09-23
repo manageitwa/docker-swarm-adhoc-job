@@ -1,9 +1,10 @@
 import express from 'express';
 import health from './controllers/health.js';
 import webhook from './controllers/webhook.js';
-import Config from './classes/Config.js';
+import Config from './server/Config.js';
 import { Logger } from 'log4js';
 import errorHandler from './middlewares/errorHandler.js';
+import payloadHandler from './payload.js';
 
 const app = express();
 const config = Config.instance();
@@ -20,7 +21,7 @@ const webhookUrl =
 // Create Express routes and middlewares
 app.use(express.json());
 app.get('/health', health(logger));
-app.post(webhookUrl, webhook(logger));
+app.post(webhookUrl, webhook(logger, payloadHandler));
 app.use(errorHandler(logger));
 
 function setLogger(newLogger: Logger) {
