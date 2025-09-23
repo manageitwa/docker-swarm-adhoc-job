@@ -29,4 +29,9 @@ export default class Docker {
   static forgetInstance() {
     Docker.#instance = undefined;
   }
+
+  async isManagerNode(): Promise<boolean> {
+    const info = await this.docker.info();
+    return info;
+  }
 }

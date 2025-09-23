@@ -24,6 +24,7 @@
     "@types/dockerode": "^3.3.44",
     "@types/express": "^5.0.3",
     "@types/node": "^24.5.2",
+    "compose-spec-ts": "^0.3.2",
     "eslint": "^9.35.0",
     "nodemon": "^3.1.10",
     "prettier": "^3.6.2",

@@ -45,6 +45,7 @@ export default class Config {
     LOG_LEVEL: 'log.level',
     SERVICE_NAME: 'service.name',
     SERVICE_CONFIG: 'service.config',
+    SERVICE_MAX_REPLICAS: 'service.maxReplicas',
     WORKFLOW_LABELS: 'workflow.labels',
     WORKFLOW_PAYLOAD_HANDLER: 'workflow.payloadHandler',
   };
